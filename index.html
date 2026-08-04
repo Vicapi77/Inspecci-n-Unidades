@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FR-PSR-21 · Check List Condiciones Físico-Mecánicas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{
+  --navy:#0b2b1a;
+  --navy-2:#14472b;
+  --blue:#1f8f4d;
+  --blue-light:#e5f7ec;
+  --sky:#34d058;
+  --paper:#f5f7fa;
+  --card:#ffffff;
+  --line:#dbe3ee;
+  --ink:#16232f;
+  --ink-soft:#5c6b7a;
+  --ok:#1f9d55;
+  --ok-bg:#e5f7ec;
+  --bad:#d64545;
+  --bad-bg:#fdeaea;
+  --na:#8b96a3;
+  --na-bg:#eef1f4;
+  --broken:#b3459a;
+  --broken-bg:#fbe9f6;
+  --radius:10px;
+  --font-display:'Fjalla One', 'Arial Narrow', Arial, sans-serif;
+  --font-body:'Inter', 'Segoe UI', Arial, sans-serif;
+  --font-mono:'JetBrains Mono', 'Consolas', monospace;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--font-body); font-size:14px; line-height:1.4;
+  padding-bottom:100px;
+}
+@import url('https://fonts.googleapis.com/css2?family=Fjalla+One&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap');
+
+/* ---------- TOP BAR ---------- */
+.topbar{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);
+  color:#fff; padding:22px 24px 26px;
+  position:relative; overflow:hidden;
+}
+.topbar::after{
+  content:""; position:absolute; right:-40px; top:-60px; width:220px; height:220px;
+  border-radius:50%; background:radial-gradient(circle,rgba(52,208,88,.35),transparent 70%);
+}
+.topbar-inner{position:relative; z-index:1; max-width:1180px; margin:0 auto;}
+.eyebrow{
+  font-family:var(--font-mono); font-size:11px; letter-spacing:.14em; color:var(--sky);
+  text-transform:uppercase; margin-bottom:6px;
+}
+.topbar h1{
+  font-family:var(--font-display); font-weight:400; font-size:26px; letter-spacing:.02em;
+  margin:0 0 4px; text-transform:uppercase;
+}
+.topbar p{margin:0; color:#bfe0c9; font-size:13px;}
+.meta-strip{
+  display:flex; gap:18px; margin-top:14px; flex-wrap:wrap; font-family:var(--font-mono); font-size:11px; color:#a8d6b8;
+}
+.meta-strip span b{color:#fff; font-weight:500;}
+
+/* ---------- LAYOUT ---------- */
+.wrap{max-width:1180px; margin:0 auto; padding:22px 20px 0;}
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:20px 22px; margin-bottom:18px;
+}
+.card h2{
+  font-family:var(--font-display); font-weight:400; font-size:16px; letter-spacing:.04em;
+  text-transform:uppercase; color:var(--navy); margin:0 0 14px;
+  display:flex; align-items:center; gap:10px;
+}
+.card h2 .n{
+  width:24px; height:24px; border-radius:6px; background:var(--blue-light); color:var(--blue);
+  font-family:var(--font-mono); font-size:12px; display:flex; align-items:center; justify-content:center;
+}
+
+/* ---------- HEADER FORM ---------- */
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px 16px;}
+.field{display:flex; flex-direction:column; gap:4px;}
+.field label{font-size:11px; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.03em;}
+.field input, .field textarea{
+  border:1px solid var(--line); border-radius:7px; padding:8px 10px; font-size:13.5px; font-family:var(--font-body);
+  background:#fbfcfe; color:var(--ink);
+}
+.field input:focus, .field textarea:focus{outline:2px solid var(--sky); outline-offset:0; border-color:var(--sky);}
+.field-full{grid-column:1 / -1;}
+.sign-row{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:4px;}
+
+/* ---------- CHECKLIST ITEMS ---------- */
+.item-row{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:9px 4px; border-bottom:1px solid var(--line);
+}
+.item-row:last-child{border-bottom:none;}
+.item-label{font-size:13px; font-weight:500; color:var(--ink); flex:1; min-width:0;}
+.btn-group{display:flex; gap:6px; flex-shrink:0; flex-wrap:wrap;}
+.st-btn{
+  border:1px solid var(--line); background:#fff; color:var(--ink-soft);
+  font-family:var(--font-mono); font-size:10px; font-weight:500; letter-spacing:.03em;
+  padding:6px 9px; border-radius:6px; cursor:pointer; transition:all .12s ease; text-transform:uppercase;
+  white-space:nowrap;
+}
+.st-btn:hover{border-color:var(--blue); color:var(--blue);}
+.st-btn[data-v="SI"].active{background:var(--ok-bg); border-color:var(--ok); color:var(--ok);}
+.st-btn[data-v="NO"].active{background:var(--bad-bg); border-color:var(--bad); color:var(--bad);}
+.st-btn[data-v="NA"].active{background:var(--na-bg); border-color:var(--na); color:var(--na);}
+.st-btn[data-v="ROTO"].active{background:var(--broken-bg); border-color:var(--broken); color:var(--broken);}
+
+.paired-row{padding:9px 4px; border-bottom:1px solid var(--line);}
+.paired-row:last-child{border-bottom:none;}
+.paired-label{font-size:13px; font-weight:500; margin-bottom:8px;}
+.paired-subs{display:flex; flex-direction:column; gap:6px;}
+.paired-sub{display:flex; align-items:center; justify-content:space-between; gap:10px; padding-left:14px; border-left:2px solid var(--blue-light);}
+.paired-sub .sub-tag{font-family:var(--font-mono); font-size:10.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em; width:52px;}
+
+.section-progress{font-family:var(--font-mono); font-size:11px; color:var(--ink-soft); font-weight:500;}
+
+/* ---------- LLANTAS ---------- */
+.llantas-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px;}
+.llanta-card{border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:#fbfcfe;}
+.llanta-card .tag{font-family:var(--font-mono); font-size:11px; color:var(--blue); font-weight:600; margin-bottom:6px;}
+.llanta-card .row{display:flex; gap:8px;}
+.llanta-card input{flex:1; min-width:0;}
+
+/* ---------- DAMAGE DIAGRAM ---------- */
+.diag-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:640px){.diag-grid{grid-template-columns:1fr;}}
+.diag-box{border:1px solid var(--line); border-radius:8px; padding:10px; background:#fbfcfe; position:relative;}
+.diag-box .diag-title{font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft); margin-bottom:6px;}
+.diag-svg-wrap{position:relative; width:100%; cursor:crosshair; user-select:none;}
+.diag-svg-wrap svg{width:100%; height:auto; display:block;}
+.pin{
+  position:absolute; width:22px; height:22px; margin-left:-11px; margin-top:-22px;
+  transform-origin:bottom center;
+}
+.pin-dot{
+  width:22px; height:22px; border-radius:50% 50% 50% 0; transform:rotate(-45deg);
+  background:var(--bad); display:flex; align-items:center; justify-content:center;
+  box-shadow:0 2px 6px rgba(0,0,0,.35);
+}
+.pin-num{transform:rotate(45deg); color:#fff; font-family:var(--font-mono); font-size:10px; font-weight:700;}
+.pin[data-tipo="Vidrio roto"] .pin-dot{background:#5b4fd6;}
+.pin[data-tipo="Rayón"] .pin-dot{background:#c98a1f;}
+.pin[data-tipo="Falta de pieza"] .pin-dot{background:var(--broken);}
+.pin[data-tipo="Otro"] .pin-dot{background:var(--ink-soft);}
+
+.damage-list{margin-top:8px; display:flex; flex-direction:column; gap:5px;}
+.damage-chip{
+  display:flex; align-items:center; gap:6px; font-size:11.5px; background:var(--bad-bg); color:var(--bad);
+  border-radius:6px; padding:4px 8px;
+}
+.damage-chip button{
+  margin-left:auto; border:none; background:none; color:var(--bad); cursor:pointer; font-size:13px; line-height:1;
+  opacity:.7;
+}
+.damage-chip button:hover{opacity:1;}
+
+.popover{
+  position:fixed; z-index:50; background:#fff; border:1px solid var(--line); border-radius:10px;
+  box-shadow:0 10px 30px rgba(11,43,26,.25); padding:14px; width:230px; display:none;
+}
+.popover.open{display:block;}
+.popover label{font-size:10.5px; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.03em; display:block; margin-bottom:3px;}
+.popover select, .popover input{width:100%; border:1px solid var(--line); border-radius:6px; padding:6px 8px; font-size:12.5px; margin-bottom:8px; font-family:var(--font-body);}
+.popover .prow{display:flex; gap:8px;}
+.popover .prow button{flex:1; padding:7px; border-radius:6px; border:none; font-size:12px; font-weight:600; cursor:pointer;}
+.pop-save{background:var(--blue); color:#fff;}
+.pop-cancel{background:var(--na-bg); color:var(--ink-soft);}
+
+/* ---------- OBSERVACIONES ---------- */
+textarea{width:100%; min-height:80px; resize:vertical;}
+
+/* ---------- ACTION BAR ---------- */
+.actionbar{
+  position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line);
+  padding:12px 20px; display:flex; justify-content:center; gap:12px; z-index:40;
+  box-shadow:0 -4px 18px rgba(11,43,26,.08);
+}
+.actionbar .wrap-inner{max-width:1180px; width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;}
+.overall-progress{font-family:var(--font-mono); font-size:12px; color:var(--ink-soft);}
+.overall-progress b{color:var(--navy);}
+.btn-main{
+  background:var(--navy); color:#fff; border:none; padding:12px 26px; border-radius:8px;
+  font-size:14px; font-weight:700; letter-spacing:.02em; cursor:pointer; display:flex; align-items:center; gap:8px;
+  transition:background .15s;
+}
+.btn-main:hover{background:var(--blue);}
+.btn-main:disabled{background:var(--na); cursor:progress;}
+.btn-outline{
+  background:#fff; color:var(--navy); border:1.5px solid var(--navy); padding:12px 22px; border-radius:8px;
+  font-size:14px; font-weight:700; letter-spacing:.02em; cursor:pointer; display:flex; align-items:center; gap:8px;
+  transition:all .15s;
+}
+.btn-outline:hover{background:var(--blue-light); border-color:var(--blue); color:var(--blue);}
+.btn-outline:disabled{border-color:var(--na); color:var(--na); cursor:progress; background:#fff;}
+.btn-row{display:flex; gap:10px; flex-wrap:wrap;}
+
+.toast{
+  position:fixed; top:18px; left:50%; transform:translateX(-50%) translateY(-20px); opacity:0;
+  background:var(--navy); color:#fff; padding:12px 20px; border-radius:8px; font-size:13px; font-weight:500;
+  z-index:100; transition:all .25s ease; box-shadow:0 8px 24px rgba(0,0,0,.25);
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+.toast.err{background:var(--bad);}
+
+.config-warn{
+  background:#fff6e0; border:1px solid #e8c766; color:#7a5b00; font-size:12px; padding:10px 14px;
+  border-radius:8px; margin-bottom:14px; display:none;
+}
+.config-warn.show{display:block;}
+
+@media print{.actionbar{display:none;}}
+</style>
+</head>
+<body>
+
+<div class="config-warn" id="configWarn">
+  ⚠ No se ha configurado la URL de Google Apps Script (<span style="font-family:var(--font-mono)">APPS_SCRIPT_URL</span> al inicio del &lt;script&gt;). Por ahora "Registrar" solo descargará la imagen; los datos no se guardarán en el Sheet hasta configurarla.
+</div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="eyebrow">Sistema de Gestión Integral · Prestación del Servicio</div>
+    <h1>Check List Condiciones Físico-Mecánicas</h1>
+    <p>Formato digital — FR-PSR-21 · V00</p>
+    <div class="meta-strip">
+      <span>CÓDIGO <b>FR-PSR-21</b></span>
+      <span>VERSIÓN <b>00</b></span>
+      <span>FOLIO <b id="folioTag">—</b></span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" id="captura">
+
+  <div class="card">
+    <h2><span class="n">01</span>Datos de entrega / recepción</h2>
+    <div class="sign-row">
+      <div class="field"><label>Operador que entrega (nómina, nombre)</label><input id="operadorEntrega" placeholder="Nómina — Nombre completo"></div>
+      <div class="field"><label>Operador que recibe (nómina, nombre)</label><input id="operadorRecibe" placeholder="Nómina — Nombre completo"></div>
+    </div>
+    <div class="grid" style="margin-top:14px;">
+      <div class="field"><label>No. ECO</label><input id="noEco"></div>
+      <div class="field"><label>Placas</label><input id="placas"></div>
+      <div class="field"><label>Marca</label><input id="marca"></div>
+      <div class="field"><label>Modelo</label><input id="modeloUnidad"></div>
+      <div class="field"><label>Carrocería</label><input id="carroceria"></div>
+      <div class="field"><label>Número de serie</label><input id="numeroSerie"></div>
+      <div class="field"><label>Planta</label><input id="planta"></div>
+      <div class="field"><label>Coordinador</label><input id="coordinador"></div>
+      <div class="field"><label>Fecha</label><input id="fecha" type="date"></div>
+      <div class="field"><label>Kilometraje (Km)</label><input id="km" type="number" inputmode="numeric"></div>
+    </div>
+  </div>
+
+  <div id="sectionsHost"></div>
+
+  <div class="card">
+    <h2><span class="n">06</span>Llantas</h2>
+    <div class="llantas-grid" id="llantasHost"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">07</span>Diagrama de daños — marca el punto exacto de la afectación</h2>
+    <div class="diag-grid" id="diagHost"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">08</span>Observaciones</h2>
+    <textarea id="observaciones" placeholder="Observaciones generales de la inspección..."></textarea>
+  </div>
+
+</div>
+
+<div class="popover" id="popover">
+  <label>Tipo de afectación</label>
+  <select id="popTipo">
+    <option>Golpe</option>
+    <option>Rayón</option>
+    <option>Vidrio roto</option>
+    <option>Falta de pieza</option>
+    <option>Otro</option>
+  </select>
+  <label>Nota</label>
+  <input id="popNota" placeholder="Ej. puerta lateral derecha">
+  <div class="prow">
+    <button class="pop-cancel" id="popCancel">Cancelar</button>
+    <button class="pop-save" id="popSave">Guardar</button>
+  </div>
+</div>
+
+<div class="actionbar">
+  <div class="wrap-inner">
+    <div class="overall-progress" id="overallProgress">0 / 0 puntos contestados</div>
+    <div class="btn-row">
+      <button class="btn-outline" id="btnSoloRegistrar">✓ Registrar inspección</button>
+      <button class="btn-main" id="btnRegistrarDescargar">⬇ Registrar y descargar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================= CONFIG ======================= */
+// Pega aquí la URL /exec de tu implementación de Google Apps Script (Web App).
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw05yfDM8FVt8Jt9uqiu9wEIDTozoDPfObc3SNT0LnTC_zNil-CEDHu7uEJa36iu2ZMqg/exec";
+
+/* ======================= DATA ======================= */
+const SECTIONS = [{"key": "documentacion", "title": "DOCUMENTACIÓN Y OPERADOR", "items": [{"label": "TARJETA DE CIRCULACION"}, {"label": "POLIZA DE SEGURO"}, {"label": "CARPETA VERDE"}, {"label": "LICENCIA DE MANEJO FEDERAL"}, {"label": "LICENCIA DE MANEJO ESTATAL"}, {"label": "PLACAS Y ENGOMADO"}, {"label": "GAFETE DE OPERADOR"}, {"label": "UNIFORME COMPLETO DEL OPERADOR"}, {"label": "TELEFONO CELULAR DE LA EMPRESA"}, {"label": "ADITAMENTOS"}, {"label": "LLAVES EN GRAL. DE LA UNIDAD"}, {"label": "DISPLAY"}, {"label": "AUTOESTEREO"}, {"label": "BOCINAS"}, {"label": "PORTAVASOS DE AGENCIA"}, {"label": "FUNCIONAMIENTO DE AIRE ACONDICIONADO"}, {"label": "FUNCIONAMIENTO DE CALEFACCION"}, {"label": "VENTILADOR"}, {"label": "DVD O VHS (ESPECIFICAR)"}, {"label": "BOTIQUIN COMPLETO"}, {"label": "EXTINTOR C/BASE FUNCIONANDO"}, {"label": "REPORTA GPS"}, {"label": "TRIANGULOS REFLEJANTES"}, {"label": "DMAS"}, {"label": "LUZ BLANCA PARPADEANDO"}, {"label": "ENCIENDEN FOCOS DEL SEMAFORO"}, {"label": "CALIFICACION"}, {"label": "ALARMA DE DIMAS"}]}, {"key": "interior", "title": "INTERIOR DE UNIDAD", "items": [{"label": "PASAMANOS"}, {"label": "LUZ DE ESTRIBO"}, {"label": "LUZ BLANCA"}, {"label": "LUZ AZUL"}, {"label": "LUZ DE LECTURA"}, {"label": "RETROVISOR"}, {"label": "TORNILLOS DE TABLERO"}, {"label": "BARRIDO DE TABLERO"}, {"label": "LUZ DEL TABLERO"}, {"label": "FUNCIONA ODOMETRO"}, {"label": "FUNCIONA VELOCIMETRO"}, {"label": "FUNCIONA MEDIDOR DE COMBUSTIBLE"}, {"label": "FUNCIONA CLAXON"}, {"label": "EMBLEMA VOLANTE"}, {"label": "PERILLAS (PUERTA, FRENO, PALANCA)"}, {"label": "GUARDAPOLVOS EN PUERTAS"}, {"label": "VICERA/ CORTINA VICERA"}, {"label": "TAPAS DE GUANTERAS"}, {"label": "ASIENTO DEL OPERADOR"}, {"label": "BASE DE ASIENTO DEL OPERADOR"}, {"label": "TORNILLOS DE ASIENTOS"}, {"label": "CINTURONES DE SEGURIDAD"}, {"label": "TAPICERIA DE ASIENTOS"}, {"label": "CORTINAS"}, {"label": "FUNCIONAMIENTO DE VENTANILLAS"}, {"label": "PISO ANTIDERRAPANTE"}, {"label": "MALETEROS EN BUEN ESTADO"}, {"label": "FENOLICAS EN BUEN ESTADO"}, {"label": "FALLEBAS"}, {"label": "ESTRACTOR DE FALLEBAS"}, {"label": "SALIDA DE EMERGENCIA"}, {"label": "LIMPIEZA INTERIOR"}]}, {"key": "exterior", "title": "EXTERIOR DE UNIDAD", "items": [{"label": "PARABRISAS"}, {"label": "FUNCIONAMIENTO DE LIMPIAPARABRISAS"}, {"label": "FUNCIONAMIENTO DE CHISGUETEROS"}, {"label": "PARRILLA"}, {"label": "LUZ LED (5)", "paired": ["IZDA", "DCHA"]}, {"label": "FUNCIONAMIENTO DE LUZ ALTA"}, {"label": "FUNCIONAMIENTO DE LUZ BAJA"}, {"label": "LUZ DE CUARTOS DELANTEROS"}, {"label": "FAROS DE NIEBLA"}, {"label": "INTERMITENTES DELANTERAS Y COSTADOS"}, {"label": "DIRECCIONALES DELANTERAS Y COSTADOS"}, {"label": "LUZ DE REVERSA"}, {"label": "ALARMA DE REVERSA"}, {"label": "LUZ DE STOP"}, {"label": "BARRA DE STOP"}, {"label": "LUZ DE CUARTOS TRASEROS"}, {"label": "INTERMITENTES TRASERAS"}, {"label": "DIRECCIONALES TRASERAS"}, {"label": "LUZ DE PLACA"}, {"label": "NAVEGADORES (NUMERO DEL 1-16)"}, {"label": "CRISTAL DE VENTANAS"}, {"label": "EMPAQUE DE VENTANAS"}, {"label": "EMPAQUE DE PUERTAS"}, {"label": "CHAPAS"}, {"label": "CARROCERIA EN GENERAL"}, {"label": "PINTURA EN GENERAL"}, {"label": "LIMPIEZA EXTERIOR"}, {"label": "ROTULACION"}]}, {"key": "planta", "title": "PLANTA / RUTA", "items": [{"label": "NOMBRE DE RUTA", "paired": ["IZDO", "DCHO", "DELAN", "TRAS"]}, {"label": "ECONOMICOS"}, {"label": "ID"}, {"label": "LIPU"}, {"label": "ALTO"}, {"label": "PRECAUCION PARADAS CONTINUAS"}, {"label": "TRANSPORTE ESCOLAR Y DE PERSONAL"}, {"label": "PUBLICIDAD EN BUEN ESTADO"}]}, {"key": "motor", "title": "MOTOR", "items": [{"label": "BIRLOS DE LLANTAS"}, {"label": "NIVEL DE AGUA DE RADIADOR"}, {"label": "NIVEL DE LÍQUIDO DE FRENOS"}, {"label": "NIVEL Y ESTADO DE ACEITE DE MOTOR"}, {"label": "NIVEL DE ACEITE DE DIRECCIÓN"}, {"label": "NIVEL DE LÍQUIDO DE EMBRAGUE"}, {"label": "NIVEL DE AGUA DE LIMPIAPARABRISAS"}, {"label": "ESTADO DE BANDAS"}, {"label": "BATERÍA"}, {"label": "SUJECIÓN DE BATERÍA"}, {"label": "FUGA DE LÍQUIDOS"}, {"label": "CALIBRACION DE LLANTAS"}]}];
+
+const LLANTAS_N = 6;
+const DIAGRAMS = [
+  {key:"frontal", label:"Frontal"},
+  {key:"trasera", label:"Trasera"},
+  {key:"izquierda", label:"Lateral izquierdo"},
+  {key:"derecha", label:"Lateral derecho"}
+];
+
+const STATES = [
+  {v:"SI", t:"Sí cumple"},
+  {v:"NO", t:"No cumple"},
+  {v:"NA", t:"No aplica"},
+  {v:"ROTO", t:"Roto / Estrellado"}
+];
+
+/* ======================= STATE ======================= */
+const answers = {};      // answers[sectionKey][itemLabel] = 'SI' | ...   OR for paired: answers[sectionKey][itemLabel][sub] = ...
+const llantas = Array.from({length:LLANTAS_N}, () => ({modelo:"", codigo:""}));
+const damages = {frontal:[], trasera:[], izquierda:[], derecha:[]};
+
+let totalPoints = 0, answeredPoints = 0;
+
+/* ======================= RENDER SECTIONS ======================= */
+const sectionsHost = document.getElementById('sectionsHost');
+let sectionNum = 2;
+
+SECTIONS.forEach(sec => {
+  answers[sec.key] = {};
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const h2 = document.createElement('h2');
+  h2.innerHTML = `<span class="n">0${sectionNum}</span>${sec.title}<span class="section-progress" style="margin-left:auto" id="prog-${sec.key}"></span>`;
+  card.appendChild(h2);
+  sectionNum++;
+
+  sec.items.forEach(item => {
+    if(item.paired){
+      totalPoints += item.paired.length;
+      answers[sec.key][item.label] = {};
+      const row = document.createElement('div');
+      row.className = 'paired-row';
+      const lbl = document.createElement('div');
+      lbl.className = 'paired-label';
+      lbl.textContent = item.label;
+      row.appendChild(lbl);
+      const subs = document.createElement('div');
+      subs.className = 'paired-subs';
+      item.paired.forEach(sub => {
+        answers[sec.key][item.label][sub] = null;
+        const subRow = document.createElement('div');
+        subRow.className = 'paired-sub';
+        const tag = document.createElement('span');
+        tag.className = 'sub-tag';
+        tag.textContent = sub;
+        subRow.appendChild(tag);
+        subRow.appendChild(buildBtnGroup(sec.key, item.label, sub));
+        subs.appendChild(subRow);
+      });
+      row.appendChild(subs);
+      card.appendChild(row);
+    } else {
+      totalPoints += 1;
+      answers[sec.key][item.label] = null;
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      const lbl = document.createElement('div');
+      lbl.className = 'item-label';
+      lbl.textContent = item.label;
+      row.appendChild(lbl);
+      row.appendChild(buildBtnGroup(sec.key, item.label, null));
+      card.appendChild(row);
+    }
+  });
+
+  sectionsHost.appendChild(card);
+  updateSectionProgress(sec.key);
+});
+
+function buildBtnGroup(secKey, label, sub){
+  const grp = document.createElement('div');
+  grp.className = 'btn-group';
+  STATES.forEach(st => {
+    const b = document.createElement('button');
+    b.className = 'st-btn';
+    b.type = 'button';
+    b.dataset.v = st.v;
+    b.textContent = st.v;
+    b.title = st.t;
+    b.addEventListener('click', () => {
+      if(sub){
+        answers[secKey][label][sub] = st.v;
+      } else {
+        answers[secKey][label] = st.v;
+      }
+      grp.querySelectorAll('.st-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      recomputeProgress();
+      updateSectionProgress(secKey);
+    });
+    grp.appendChild(b);
+  });
+  return grp;
+}
+
+function updateSectionProgress(secKey){
+  const el = document.getElementById('prog-' + secKey);
+  if(!el) return;
+  let total = 0, done = 0;
+  const sec = SECTIONS.find(s => s.key === secKey);
+  sec.items.forEach(item => {
+    if(item.paired){
+      item.paired.forEach(sub => {
+        total++;
+        if(answers[secKey][item.label][sub]) done++;
+      });
+    } else {
+      total++;
+      if(answers[secKey][item.label]) done++;
+    }
+  });
+  el.textContent = `${done}/${total}`;
+}
+
+function recomputeProgress(){
+  answeredPoints = 0;
+  SECTIONS.forEach(sec => {
+    sec.items.forEach(item => {
+      if(item.paired){
+        item.paired.forEach(sub => { if(answers[sec.key][item.label][sub]) answeredPoints++; });
+      } else {
+        if(answers[sec.key][item.label]) answeredPoints++;
+      }
+    });
+  });
+  document.getElementById('overallProgress').innerHTML = `<b>${answeredPoints} / ${totalPoints}</b> puntos contestados`;
+}
+recomputeProgress();
+
+/* ======================= LLANTAS ======================= */
+const llantasHost = document.getElementById('llantasHost');
+for(let i=0;i<LLANTAS_N;i++){
+  const box = document.createElement('div');
+  box.className = 'llanta-card';
+  box.innerHTML = `
+    <div class="tag">LLANTA ${i+1}</div>
+    <div class="row">
+      <input placeholder="Modelo" data-i="${i}" data-f="modelo">
+      <input placeholder="Código" data-i="${i}" data-f="codigo">
+    </div>`;
+  llantasHost.appendChild(box);
+}
+llantasHost.querySelectorAll('input').forEach(inp => {
+  inp.addEventListener('input', e => {
+    const i = +e.target.dataset.i, f = e.target.dataset.f;
+    llantas[i][f] = e.target.value;
+  });
+});
+
+/* ======================= DAMAGE DIAGRAMS ======================= */
+const BUS_SIDE_SVG = `
+<svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg">
+  <rect x="14" y="24" width="272" height="58" rx="10" fill="#e3f3e8" stroke="#14472b" stroke-width="2"/>
+  <rect x="26" y="32" width="34" height="24" rx="3" fill="#ffffff" stroke="#14472b" stroke-width="1.5"/>
+  <rect x="66" y="32" width="34" height="24" rx="3" fill="#ffffff" stroke="#14472b" stroke-width="1.5"/>
+  <rect x="106" y="32" width="34" height="24" rx="3" fill="#ffffff" stroke="#14472b" stroke-width="1.5"/>
+  <rect x="146" y="32" width="34" height="24" rx="3" fill="#ffffff" stroke="#14472b" stroke-width="1.5"/>
+  <rect x="186" y="32" width="34" height="24" rx="3" fill="#ffffff" stroke="#14472b" stroke-width="1.5"/>
+  <rect x="226" y="32" width="34" height="24" rx="3" fill="#ffffff" stroke="#14472b" stroke-width="1.5"/>
+  <rect x="14" y="62" width="272" height="6" fill="#4fa3f7"/>
+  <circle cx="70" cy="86" r="14" fill="#1a1a1a" stroke="#14472b" stroke-width="2"/>
+  <circle cx="70" cy="86" r="5" fill="#bfe0c9"/>
+  <circle cx="230" cy="86" r="14" fill="#1a1a1a" stroke="#14472b" stroke-width="2"/>
+  <circle cx="230" cy="86" r="5" fill="#bfe0c9"/>
+</svg>`;
+
+const BUS_FRONT_SVG = `
+<svg viewBox="0 0 180 130" xmlns="http://www.w3.org/2000/svg">
+  <rect x="18" y="10" width="144" height="90" rx="14" fill="#e3f3e8" stroke="#14472b" stroke-width="2"/>
+  <rect x="34" y="20" width="112" height="30" rx="4" fill="#ffffff" stroke="#14472b" stroke-width="1.5"/>
+  <circle cx="46" cy="60" r="7" fill="#ffe9a8" stroke="#14472b" stroke-width="1.5"/>
+  <circle cx="134" cy="60" r="7" fill="#ffe9a8" stroke="#14472b" stroke-width="1.5"/>
+  <rect x="60" y="58" width="60" height="10" rx="3" fill="#bfe0c9" stroke="#14472b" stroke-width="1"/>
+  <rect x="14" y="102" width="18" height="14" rx="3" fill="#1a1a1a"/>
+  <rect x="148" y="102" width="18" height="14" rx="3" fill="#1a1a1a"/>
+</svg>`;
+
+const BUS_REAR_SVG = `
+<svg viewBox="0 0 180 130" xmlns="http://www.w3.org/2000/svg">
+  <rect x="18" y="10" width="144" height="90" rx="14" fill="#e3f3e8" stroke="#14472b" stroke-width="2"/>
+  <rect x="34" y="20" width="112" height="26" rx="4" fill="#ffffff" stroke="#14472b" stroke-width="1.5"/>
+  <circle cx="46" cy="62" r="7" fill="#f6b0b0" stroke="#14472b" stroke-width="1.5"/>
+  <circle cx="134" cy="62" r="7" fill="#f6b0b0" stroke="#14472b" stroke-width="1.5"/>
+  <rect x="60" y="60" width="60" height="10" rx="3" fill="#bfe0c9" stroke="#14472b" stroke-width="1"/>
+  <rect x="14" y="102" width="18" height="14" rx="3" fill="#1a1a1a"/>
+  <rect x="148" y="102" width="18" height="14" rx="3" fill="#1a1a1a"/>
+</svg>`;
+
+const diagSvgMap = {
+  frontal: BUS_FRONT_SVG,
+  trasera: BUS_REAR_SVG,
+  izquierda: BUS_SIDE_SVG,
+  derecha: BUS_SIDE_SVG
+};
+
+const diagHost = document.getElementById('diagHost');
+DIAGRAMS.forEach(d => {
+  const box = document.createElement('div');
+  box.className = 'diag-box';
+  box.innerHTML = `
+    <div class="diag-title">${d.label}</div>
+    <div class="diag-svg-wrap" id="svgwrap-${d.key}">${diagSvgMap[d.key]}</div>
+    <div class="damage-list" id="damlist-${d.key}"></div>
+  `;
+  diagHost.appendChild(box);
+  const wrap = box.querySelector(`#svgwrap-${d.key}`);
+  wrap.addEventListener('click', (e) => {
+    const rect = wrap.getBoundingClientRect();
+    const xPct = (e.clientX - rect.left) / rect.width;
+    const yPct = (e.clientY - rect.top) / rect.height;
+    openPopover(e.clientX, e.clientY, d.key, xPct, yPct);
+  });
+});
+
+function renderDamages(viewKey){
+  const wrap = document.getElementById(`svgwrap-${viewKey}`);
+  wrap.querySelectorAll('.pin').forEach(p => p.remove());
+  damages[viewKey].forEach((dm, idx) => {
+    const pin = document.createElement('div');
+    pin.className = 'pin';
+    pin.dataset.tipo = dm.tipo;
+    pin.style.left = (dm.x*100) + '%';
+    pin.style.top = (dm.y*100) + '%';
+    pin.innerHTML = `<div class="pin-dot"><span class="pin-num">${idx+1}</span></div>`;
+    pin.title = `${dm.tipo}${dm.nota ? ' — ' + dm.nota : ''}`;
+    wrap.appendChild(pin);
+  });
+  const list = document.getElementById(`damlist-${viewKey}`);
+  list.innerHTML = '';
+  damages[viewKey].forEach((dm, idx) => {
+    const chip = document.createElement('div');
+    chip.className = 'damage-chip';
+    chip.innerHTML = `<span>${idx+1}. ${dm.tipo}${dm.nota ? ' — ' + dm.nota : ''}</span><button data-idx="${idx}">✕</button>`;
+    chip.querySelector('button').addEventListener('click', () => {
+      damages[viewKey].splice(idx,1);
+      renderDamages(viewKey);
+    });
+    list.appendChild(chip);
+  });
+}
+
+/* ---- popover ---- */
+const popover = document.getElementById('popover');
+const popTipo = document.getElementById('popTipo');
+const popNota = document.getElementById('popNota');
+let pendingDamage = null;
+
+function openPopover(clientX, clientY, viewKey, xPct, yPct){
+  pendingDamage = {viewKey, x:xPct, y:yPct};
+  popTipo.value = 'Golpe';
+  popNota.value = '';
+  const vw = window.innerWidth, vh = window.innerHeight;
+  let left = clientX + 10, top = clientY + 10;
+  if(left + 240 > vw) left = vw - 250;
+  if(top + 180 > vh) top = vh - 190;
+  popover.style.left = left + 'px';
+  popover.style.top = top + 'px';
+  popover.classList.add('open');
+  popNota.focus();
+}
+document.getElementById('popCancel').addEventListener('click', () => {
+  popover.classList.remove('open');
+  pendingDamage = null;
+});
+document.getElementById('popSave').addEventListener('click', () => {
+  if(!pendingDamage) return;
+  const {viewKey, x, y} = pendingDamage;
+  damages[viewKey].push({x, y, tipo:popTipo.value, nota:popNota.value.trim()});
+  renderDamages(viewKey);
+  popover.classList.remove('open');
+  pendingDamage = null;
+});
+
+/* ======================= FOLIO / FECHA DEFAULT ======================= */
+const today = new Date();
+document.getElementById('fecha').value = today.toISOString().slice(0,10);
+const folio = 'FR-PSR21-' + today.getTime().toString().slice(-8);
+document.getElementById('folioTag').textContent = folio;
+
+if(!APPS_SCRIPT_URL){
+  document.getElementById('configWarn').classList.add('show');
+}
+
+/* ======================= TOAST ======================= */
+function showToast(msg, isErr){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  setTimeout(() => t.classList.remove('show'), 3800);
+}
+
+/* ======================= APLANAR DATOS PARA EL SHEET ======================= */
+// Convierte cada punto del checklist (incluidas llantas y daños) en su propia
+// columna con nombre legible, en vez de comprimirlo todo en un JSON.
+function buildFlatColumns(){
+  const headers = [];
+  const values = [];
+
+  SECTIONS.forEach(sec => {
+    sec.items.forEach(item => {
+      if(item.paired){
+        item.paired.forEach(sub => {
+          headers.push(`${sec.title} — ${item.label} (${sub})`);
+          values.push(answers[sec.key][item.label][sub] || '');
+        });
+      } else {
+        headers.push(`${sec.title} — ${item.label}`);
+        values.push(answers[sec.key][item.label] || '');
+      }
+    });
+  });
+
+  for(let i=0;i<LLANTAS_N;i++){
+    headers.push(`LLANTA ${i+1} — MODELO`);
+    values.push(llantas[i].modelo || '');
+    headers.push(`LLANTA ${i+1} — CODIGO`);
+    values.push(llantas[i].codigo || '');
+  }
+
+  DIAGRAMS.forEach(d => {
+    headers.push(`DAÑOS — ${d.label.toUpperCase()}`);
+    const list = damages[d.key].map((dm, idx) => `${idx+1}) ${dm.tipo}${dm.nota ? ' - ' + dm.nota : ''}`);
+    values.push(list.join(' | '));
+  });
+
+  headers.push('TOTAL DE DAÑOS MARCADOS');
+  values.push(DIAGRAMS.reduce((acc,d) => acc + damages[d.key].length, 0));
+
+  return {headers, values};
+}
+
+/* ======================= PAYLOAD ======================= */
+function buildPayload(){
+  const {headers: flatHeaders, values: flatValues} = buildFlatColumns();
+  return {
+    folio,
+    fecha: document.getElementById('fecha').value,
+    operadorEntrega: document.getElementById('operadorEntrega').value,
+    operadorRecibe: document.getElementById('operadorRecibe').value,
+    noEco: document.getElementById('noEco').value,
+    placas: document.getElementById('placas').value,
+    marca: document.getElementById('marca').value,
+    modelo: document.getElementById('modeloUnidad').value,
+    carroceria: document.getElementById('carroceria').value,
+    numeroSerie: document.getElementById('numeroSerie').value,
+    planta: document.getElementById('planta').value,
+    coordinador: document.getElementById('coordinador').value,
+    km: document.getElementById('km').value,
+    headers: flatHeaders,
+    values: flatValues,
+    observaciones: document.getElementById('observaciones').value,
+    puntosContestados: answeredPoints,
+    puntosTotales: totalPoints,
+    registradoEn: new Date().toISOString()
+  };
+}
+
+/* ======================= ENVIAR A SHEETS ======================= */
+async function sendToSheet(payload){
+  if(!APPS_SCRIPT_URL){
+    showToast('⚠ Falta configurar APPS_SCRIPT_URL — no se guardó en el Sheet');
+    return;
+  }
+  try{
+    await fetch(APPS_SCRIPT_URL, {
+      method:'POST',
+      mode:'no-cors',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify(payload)
+    });
+    showToast('✓ Inspección registrada en el Sheet');
+  }catch(err){
+    showToast('⚠ No se pudo enviar al Sheet', true);
+  }
+}
+
+/* ======================= IMAGEN EN 2 MITADES (izq/der) ======================= */
+// Captura el formulario completo y lo corta a la mitad de su alto; la mitad de
+// arriba queda del lado izquierdo y la de abajo del lado derecho, pegadas, para
+// que la imagen final sea más ancha que alta en vez de un rollo muy largo.
+async function downloadSplitImage(payload){
+  const el = document.getElementById('captura');
+  const full = await html2canvas(el, {backgroundColor:'#f5f7fa', scale:2, useCORS:true});
+
+  const w = full.width;
+  const topH = Math.ceil(full.height / 2);
+  const bottomH = full.height - topH;
+  const halfH = Math.max(topH, bottomH);
+  const gap = 6 * 2; // separación entre las dos mitades, en px de canvas (scale 2)
+
+  const composite = document.createElement('canvas');
+  composite.width = w * 2 + gap;
+  composite.height = halfH;
+  const ctx = composite.getContext('2d');
+  ctx.fillStyle = '#f5f7fa';
+  ctx.fillRect(0, 0, composite.width, composite.height);
+
+  // mitad de arriba -> lado izquierdo
+  ctx.drawImage(full, 0, 0, w, topH, 0, 0, w, topH);
+  // mitad de abajo -> lado derecho
+  ctx.drawImage(full, 0, topH, w, bottomH, w + gap, 0, w, bottomH);
+
+  const link = document.createElement('a');
+  link.download = `Checklist_${payload.noEco || 'unidad'}_${payload.fecha}.png`;
+  link.href = composite.toDataURL('image/png');
+  link.click();
+}
+
+/* ======================= BOTONES ======================= */
+document.getElementById('btnSoloRegistrar').addEventListener('click', async () => {
+  const btn = document.getElementById('btnSoloRegistrar');
+  const other = document.getElementById('btnRegistrarDescargar');
+  btn.disabled = true; other.disabled = true;
+  btn.textContent = 'Registrando...';
+
+  const payload = buildPayload();
+  await sendToSheet(payload);
+
+  btn.disabled = false; other.disabled = false;
+  btn.textContent = '✓ Registrar inspección';
+});
+
+document.getElementById('btnRegistrarDescargar').addEventListener('click', async () => {
+  const btn = document.getElementById('btnRegistrarDescargar');
+  const other = document.getElementById('btnSoloRegistrar');
+  btn.disabled = true; other.disabled = true;
+  btn.textContent = 'Generando...';
+
+  const payload = buildPayload();
+  await sendToSheet(payload);
+
+  try{
+    await downloadSplitImage(payload);
+  }catch(err){
+    showToast('⚠ Error al generar la imagen', true);
+  }
+
+  btn.disabled = false; other.disabled = false;
+  btn.textContent = '⬇ Registrar y descargar';
+});
+</script>
+</body>
+</html>
